@@ -9,7 +9,8 @@
       .filter(p => p.textContent.trim().length > 45 && !p.closest("nav, footer, header, [aria-label='Advertisement']"));
     if (!paragraphs.length) return false;
     const makeSlot = (kind) => {
-      const wide = kind === "banner";
+      // Phones get the small 320x50 banner for every unit; larger screens get one 300x250 near the top.
+      const wide = kind === "banner" || window.matchMedia("(max-width: 640px)").matches;
       const slot = document.createElement("section");
       slot.dataset.adsterraSlot = kind;
       slot.setAttribute("aria-label", "Advertisement");
@@ -34,12 +35,12 @@
       slot.append(label, frame);
       return slot;
     };
-    // Keep the opening readable: place the rectangle after paragraph two when possible.
-    const firstIndex = paragraphs.length >= 3 ? 1 : 0;
+    // Keep the opening readable: place the first unit after the opening paragraphs, never above the title or lede.
+    const firstIndex = paragraphs.length >= 8 ? 3 : (paragraphs.length >= 3 ? 1 : 0);
     paragraphs[firstIndex].insertAdjacentElement("afterend", makeSlot("rectangle"));
     // Longer articles get one compact banner around the middle; short articles get one unit.
     if (paragraphs.length >= 7) {
-      const midpoint = paragraphs[Math.floor(paragraphs.length * 0.6)];
+      const midpoint = paragraphs[Math.floor(paragraphs.length * 0.72)];
       if (midpoint && midpoint !== paragraphs[firstIndex]) midpoint.insertAdjacentElement("afterend", makeSlot("banner"));
     }
     return true;

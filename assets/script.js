@@ -503,7 +503,14 @@
   updateWatchlistNavCount();
 
   const primaryNav = document.querySelector("#primary-nav");
-  if (primaryNav && !primaryNav.querySelector('a[href*="/anime/"]')) {
+  // The library link is written as "anime/", "../anime/" or "/anime/" depending on
+  // the page's depth, so match it by resolved path instead of by href text.
+  const hasLibraryLink = !!primaryNav && Array.from(primaryNav.querySelectorAll("a")).some((link) => {
+    try {
+      return new URL(link.href, window.location.origin).pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") === "/anime";
+    } catch (_) { return false; }
+  });
+  if (primaryNav && !hasLibraryLink) {
     const libraryLink = document.createElement("a");
     libraryLink.href = "/anime/";
     libraryLink.textContent = "Anime library";
